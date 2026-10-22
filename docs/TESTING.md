@@ -15,6 +15,39 @@ Use a fresh user (for example `tester`) with no existing dotfiles. Snapshot the
 VM before applying so rollback is trivial. Test both a truly empty home and a
 home with a pre-existing `~/.config/nvim` if you want to verify backups.
 
+## 0. Create the VMs on the Omarchy host
+
+There is no first-party Omarchy plugin that creates a Linux VM. The built-in
+Windows VM is separate; the plugin marketplace is for shell plugins, and the
+only VM-related plugin I found was USB passthrough for that Windows VM.
+
+The native route is `virt-manager` + libvirt. A community setup script installs
+the packages and fixes the Docker/libvirt firewall conflict (Omarchy runs Docker,
+and without the fix VMs may have no internet):
+
+```sh
+git clone https://github.com/dleerdefi/omarchy-vm-setup.git
+cd omarchy-vm-setup
+less setup.sh                       # review before running as root
+sudo bash setup.sh
+# log out and back in so the kvm/libvirt groups take effect
+groups "$USER"
+virt-manager
+```
+
+Create both guests from ISOs: Omarchy (UEFI/OVMF, Q35, virtio disk/network) and
+Ubuntu 24.04/26.04. Use at least 4 GB RAM, 2 vCPUs, and 40 GB disk. Take a
+`virt-manager` snapshot immediately after the first boot and before applying
+dotfiles.
+
+If you only need an Omarchy guest, the official Omarchy site links a one-app
+Flatpak: [Try Omarchy for Linux](https://tryomarchy.com/linux/). It needs
+Flatpak/Flathub and KVM, supports snapshots and SSH port forwards, but has no
+bridged/LAN networking and does not provide an Ubuntu guest.
+
+The current Omarchy ISO is <https://iso.omarchy.org/omarchy-4.0.6.iso> (check
+the site for a newer release before downloading).
+
 ## 1. Bootstrap without applying
 
 ```sh
