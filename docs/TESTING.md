@@ -1,7 +1,8 @@
 # Testing on a fresh VM
 
 The goal is to prove the repo on a clean Ubuntu and a clean Omarchy install
-before it touches a daily driver. The old Neovim config is the main unknown.
+before it touches a daily driver. The Neovim treesitter migration is the main
+new change to prove.
 
 ## Matrix
 
@@ -63,6 +64,9 @@ chezmoi status
 
 ## 4. Shell and terminal
 
+If packages were skipped, `starship`, `zoxide`, and `mise` may be absent; run
+step 7 first or install those tools before this section.
+
 ```sh
 # bash (Omarchy)
 bash -lic 'echo "$EDITOR"; command -v starship; command -v zoxide; command -v mise'
@@ -79,14 +83,23 @@ On Ubuntu the Ghostty config is harmless if Ghostty is not installed.
 ## 5. Neovim — the main event
 
 ```sh
+# Install the pinned tools. Neovim 0.12+ and the tree-sitter CLI are required
+# by the current nvim-treesitter API.
+mise install
+nvim --version | head -1          # expect NVIM v0.12.6
+tree-sitter --version             # expect 0.26.9 or newer
+
 # Capture startup errors.
 nvim --headless +qa 2>&1 | tee /tmp/nvim-startup.log
 
 # Install missing plugins, then pin them to lazy-lock.json.
-# Do NOT use `:Lazy sync` here: it updates nvim-treesitter past the legacy
-# `nvim-treesitter.configs` API that this config still uses.
+# Do not use `:Lazy sync` during this test: it can update plugins past the lock.
 nvim --headless "+Lazy! install" +qa 2>&1 | tee /tmp/nvim-lazy-install.log
 nvim --headless "+Lazy! restore" +qa 2>&1 | tee /tmp/nvim-lazy-restore.log
+
+# One-time Mason registry bootstrap. Without this, :checkhealth reports the
+# registry as uninstalled on a brand-new machine.
+nvim --headless "+MasonUpdate" +qa 2>&1 | tee /tmp/nvim-mason-update.log
 
 # Health check. Headless checkhealth needs an explicit write to capture it.
 nvim --headless "+checkhealth" "+silent w! /tmp/nvim-health.txt" +qa 2>&1 \
@@ -99,16 +112,17 @@ Then interactively verify:
 - `:Mason` starts and the configured LSPs are available.
 - `:Telescope find_files` works (the fork `telescope-ghissue` is reachable).
 - Open a Go and a Python file; LSP attaches; formatting works.
-- Open a Lua file and confirm there is no treesitter query error.
+- Open Lua, Go, and Python files; treesitter highlighting is active and there
+  are no query errors (`:Inspect` or `:checkhealth` confirms).
+- `:MarkdownPreview` builds and opens; the build uses
+  `npx --yes yarn install`, so Node/npm from `mise` must be available.
 - `:checkhealth` has no hard errors (warnings for optional providers are fine).
 
-The repo config is older than the live LazyVim setup. As of 2026-10, on
-Neovim 0.12 the legacy `nvim-treesitter` pin produces `Invalid field name`
-query errors when a Lua file is opened, and `:Lazy sync` updates the plugin to
-a branch that removed `nvim-treesitter.configs`. Treat Neovim as a decision
-point: either pin Neovim 0.11.x and restore the lockfile, or migrate the
-treesitter setup to the current API. Do not roll this config out to `$HOME`
-until that is resolved.
+The config now uses the `nvim-treesitter` main API and installs parsers with
+`require("nvim-treesitter").install(...)`. If you deliberately update plugins,
+run `:Lazy sync`, `:TSUpdate`, and commit the resulting
+`dot_config/nvim/lazy-lock.json`. Do not use `:Lazy sync` as part of this
+fresh-install test.
 
 ## 6. Agents and skills
 
@@ -162,9 +176,8 @@ Do not run `chezmoi purge` on a real machine without reading its prompt.
 - [ ] `chezmoi doctor` and `chezmoi verify` are clean.
 - [ ] Ubuntu has no Hyprland/Omarchy files; Omarchy has them.
 - [ ] `~/.claude/skills/synced` survived and canonical/Omarchy links work.
-- [ ] Neovim decision made and verified: pinned 0.11.x opens Lua/Go/Python
-      without treesitter query errors, or the treesitter setup is migrated.
-      `:checkhealth` has no unexplained hard errors.
+- [ ] Neovim 0.12.6 opens Lua/Go/Python with treesitter highlighting and no
+      query errors; `:checkhealth` has no hard errors after `:MasonUpdate`.
 - [ ] Claude/opencode/omp/Hermes see the canonical instructions and skills.
 - [ ] Git signing works with the imported key.
 - [ ] `secrets.env` is mode 600 and not tracked.

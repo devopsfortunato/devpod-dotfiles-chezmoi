@@ -173,6 +173,12 @@ Hermes is the exception: it installs and updates itself under
 
 - **Shell strategy:** bash is the daily shell on Omarchy; zsh is used on Ubuntu.
   Both source the shared `dot_config/shell/` layer.
+- **Neovim needs 0.12.6 and tree-sitter 0.26.9** from `mise`. Run
+  `mise install` before the first launch, then use `:Lazy install` and
+  `:Lazy restore`; `:Lazy sync` is only for deliberate plugin updates.
+- **GitHub URLs stay HTTPS.** `dot_gitconfig` no longer rewrites them to SSH,
+  so plugin installs work on a fresh VM. Add the rewrite to
+  `~/.gitconfig.local` if you prefer SSH for your own git operations.
 - **Opencode exists twice on the reference machine** (mise 1.19.3 and
   `~/.opencode/bin` 2.1.0). `~/.opencode/bin` wins in `PATH`; this repo pins
   2.1.0 so the two agree. Pick one if you clean this up.

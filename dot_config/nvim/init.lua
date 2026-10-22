@@ -2,8 +2,9 @@ vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
-	vim.fn.system({
+if not vim.uv.fs_stat(lazypath) then
+	vim.fn.mkdir(vim.fn.fnamemodify(lazypath, ":h"), "p")
+	local out = vim.fn.system({
 		"git",
 		"clone",
 		"--filter=blob:none",
@@ -11,6 +12,10 @@ if not vim.loop.fs_stat(lazypath) then
 		"--branch=stable", -- latest stable release
 		lazypath,
 	})
+	if vim.v.shell_error ~= 0 then
+		vim.api.nvim_err_writeln("Failed to clone lazy.nvim:\n" .. out)
+		os.exit(1)
+	end
 end
 vim.opt.rtp:prepend(lazypath)
 

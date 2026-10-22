@@ -15,8 +15,11 @@
 [gpg]
 	program = gpg
 
-[url "git@github.com:"]
-	insteadOf = https://github.com/
+# GitHub plugin installs and the public bootstrap use HTTPS. If you prefer
+# SSH for your own git operations, add this to ~/.gitconfig.local (not here):
+#
+#   [url "git@github.com:"]
+#       insteadOf = https://github.com/
 
 [alias]
 	st = status --short

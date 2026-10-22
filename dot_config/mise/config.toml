@@ -9,6 +9,10 @@ gh = "2.100.0"
 java = "27.0.0"
 node = "26.8.1"
 "github:can1357/oh-my-pi" = "18.10.3"
+# The repo nvim config uses the current nvim-treesitter API and needs
+# Neovim 0.12+ plus the tree-sitter CLI to build parsers.
+neovim = "0.12.6"
+tree-sitter = "0.26.9"
 # opencode also has a standalone install at ~/.opencode/bin, which wins in PATH.
 # Pinning the same version here keeps both sources consistent.
 opencode = "2.1.0"

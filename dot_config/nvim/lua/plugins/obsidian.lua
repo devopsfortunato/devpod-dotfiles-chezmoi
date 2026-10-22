@@ -1,15 +1,16 @@
+local vault = vim.env.VAULT
+if vault == nil or vault == "" then
+	vault = vim.fn.expand("~/notes")
+end
+vim.fn.mkdir(vault, "p")
+
 return {
 	"epwalsh/obsidian.nvim",
 	version = "*", -- recommended, use latest release instead of latest commit
 	lazy = true,
-	ft = "markdown",
-	-- Replace the above line with this if you only want to load obsidian.nvim for markdown files in your vault:
-	-- event = {
-	--   -- If you want to use the home shortcut '~' here you need to call 'vim.fn.expand'.
-	--   -- E.g. "BufReadPre " .. vim.fn.expand "~" .. "/my-vault/**.md"
-	--   "BufReadPre path/to/my-vault/**.md",
-	--   "BufNewFile path/to/my-vault/**.md",
-	-- },
+	-- Load after startup so render-markdown's healthcheck sees a configured
+	-- client instead of the upstream "Obsidian client has not been set" error.
+	event = "VeryLazy",
 	dependencies = {
 		-- Required.
 		"nvim-lua/plenary.nvim",
@@ -21,7 +22,7 @@ return {
 		workspaces = {
 			{
 				name = "personal",
-				path = "$VAULT",
+				path = vault,
 			},
 		},
 		notes_subdir = "Inbox",
