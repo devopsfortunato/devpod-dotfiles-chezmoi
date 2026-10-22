@@ -40,11 +40,6 @@ alias vault='cd "$VAULT"'
 alias hl='cd "$HOMELAB"'
 alias nconf='cd "$XDG_CONFIG_HOME/nvim"'
 
-# --- tmux -------------------------------------------------------------------
-if command -v tmux >/dev/null 2>&1; then
-    alias tns='tmux new -s "$(basename "$PWD")"'
-fi
-
 # --- kubernetes -------------------------------------------------------------
 if command -v kubectl >/dev/null 2>&1; then
     alias k='kubectl'

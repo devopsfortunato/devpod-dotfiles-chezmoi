@@ -70,8 +70,8 @@ dot_hermes/                  Hermes config + shared skills link
 dot_config/shell/            env/aliases/functions shared by bash and zsh
 dot_config/opencode/         opencode config + AGENTS.md symlink
 dot_config/{hypr,omarchy}/   Omarchy only
-dot_config/{nvim,tmuxinator,starship,ghostty,herdr}/
-dot_bashrc dot_zshrc .zprofile dot_gitconfig dot_tmux.conf dot_wezterm.lua
+dot_config/{nvim,starship,ghostty,herdr}/
+dot_bashrc dot_zshrc dot_zprofile dot_gitconfig dot_wezterm.lua
 run_onchange_after_30-packages.sh.tmpl
 run_onchange_after_50-secrets.sh.tmpl
 run_onchange_after_60-omarchy-agent-links.sh.tmpl

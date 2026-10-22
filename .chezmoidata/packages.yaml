@@ -157,7 +157,6 @@ packages:
     - tesseract-data-eng
     - thermald
     - tldr
-    - tmux
     - tobi-try
     - tree-sitter-cli
     - ttf-ia-writer
@@ -212,8 +211,6 @@ packages:
     - jq
     - neovim
     - ripgrep
-    - tmux
-    - tmuxinator
     - unzip
     - wget
     - xclip
@@ -238,8 +235,6 @@ packages:
       - python
       - ripgrep
       - starship
-      - tmux
-      - tmuxinator
       - wget
       - yq
       - zoxide

@@ -9,7 +9,7 @@ Keep it short: project-specific instructions belong in the project's own
 
 - Machines: two Omarchy boxes (Arch + Hyprland), one Ubuntu desktop.
 - Shell: bash on Omarchy (Omarchy's own layer is sourced first), zsh elsewhere.
-- Editor: neovim. Terminal: ghostty. Multiplexer: tmux.
+- Editor: neovim. Terminal: ghostty.
 - This repo (`~/.local/share/chezmoi`) is the source of truth for shell,
   terminal, editor and agent configuration. Do not edit live dotfiles without
   also updating the repo (`chezmoi add <path>`).
