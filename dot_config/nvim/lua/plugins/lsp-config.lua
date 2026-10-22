@@ -48,15 +48,23 @@ return {
 				vim.lsp.buf.signature_help()
 			end)
 
+			local ensure_installed = {
+				"yamlls",
+				"terraformls",
+				"lua_ls",
+			}
+			if vim.fn.executable("go") == 1 then
+				table.insert(ensure_installed, "gopls")
+			end
+			if vim.fn.executable("cargo") == 1 then
+				table.insert(ensure_installed, "rust_analyzer")
+			end
+			if vim.fn.executable("pip3") == 1 or vim.fn.executable("pip") == 1 then
+				table.insert(ensure_installed, "pylsp")
+			end
+
 			require("mason-lspconfig").setup({
-				ensure_installed = {
-					"gopls",
-					"pylsp",
-					"rust_analyzer",
-					"yamlls",
-					"terraformls",
-					"lua_ls",
-				},
+				ensure_installed = ensure_installed,
 			})
 			local capabilities = require("blink.cmp").get_lsp_capabilities()
 			require("lspconfig").gopls.setup({

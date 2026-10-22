@@ -127,6 +127,10 @@ On Ubuntu the Ghostty config is harmless if Ghostty is not installed.
 
 ## 5. Neovim — the main event
 
+If you are SSHing into the guest, use `ssh -t` and set
+`TERM=xterm-256color` before launching Neovim. Without a TTY, the session runs
+with `TERM=dumb` and the TUI will look broken.
+
 ```sh
 # Install the pinned tools. Neovim 0.12+ and the tree-sitter CLI are required
 # by the current nvim-treesitter API.

@@ -1,6 +1,21 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
+-- Omarchy ships LazyVim specs, but this config imports its own plugin tree
+-- directly. Suppress LazyVim's import-order warning on Omarchy.
+vim.g.lazyvim_check_order = false
+
+-- vim-dadbod-ui removes these keys without checking whether they exist. Seed
+-- them so a fresh Neovim does not report E716 during startup.
+local db_ui_icons = vim.g.db_ui_icons or {}
+if db_ui_icons.expanded == nil then
+	db_ui_icons.expanded = {}
+end
+if db_ui_icons.collapsed == nil then
+	db_ui_icons.collapsed = {}
+end
+vim.g.db_ui_icons = db_ui_icons
+
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.uv.fs_stat(lazypath) then
 	vim.fn.mkdir(vim.fn.fnamemodify(lazypath, ":h"), "p")
