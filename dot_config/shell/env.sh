@@ -19,7 +19,6 @@ export DOTFILES="${DOTFILES:-$HOME/.local/share/chezmoi}"
 export HOMELAB="${HOMELAB:-$GHREPOS/homelab}"
 export VAULT="${VAULT:-$WORKSPACE/note-taking/zettelkasten-vault/PKM system}"
 
-export STARSHIP_CONFIG="$XDG_CONFIG_HOME/starship/starship.toml"
 
 # Prepend a directory to PATH once. Works in bash, zsh and sh.
 _prepend_path() {
