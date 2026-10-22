@@ -162,7 +162,9 @@ Do not run `chezmoi purge` on a real machine without reading its prompt.
 - [ ] `chezmoi doctor` and `chezmoi verify` are clean.
 - [ ] Ubuntu has no Hyprland/Omarchy files; Omarchy has them.
 - [ ] `~/.claude/skills/synced` survived and canonical/Omarchy links work.
-- [ ] Neovim starts, syncs, and passes `:checkhealth` without hard errors.
+- [ ] Neovim decision made and verified: pinned 0.11.x opens Lua/Go/Python
+      without treesitter query errors, or the treesitter setup is migrated.
+      `:checkhealth` has no unexplained hard errors.
 - [ ] Claude/opencode/omp/Hermes see the canonical instructions and skills.
 - [ ] Git signing works with the imported key.
 - [ ] `secrets.env` is mode 600 and not tracked.
