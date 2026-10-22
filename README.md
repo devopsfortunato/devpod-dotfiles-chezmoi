@@ -1,7 +1,7 @@
 # devpod-dotfiles-chezmoi
 
-One private repo for shell, terminal, editor, and **agent harness** config across
-three machines:
+One public reference repo for shell, terminal, editor, and **agent harness**
+config across three machines:
 
 | Machine | Profile | Notes |
 |---|---|---|
@@ -12,8 +12,10 @@ three machines:
 Profiles are auto-detected in `.chezmoi.toml.tmpl` and drive
 `.chezmoiignore.tmpl` and the package installer.
 
-**Keep this repo private.** It contains your name, email, signing key id, and
-provider URLs. Never commit API keys.
+This repo is public as a reference. It contains no API keys. The git identity
+and signing-key id in `dot_gitconfig` are real; change them if you fork. The
+Spark gateway URL in `.chezmoidata/agents.yaml` is machine-specific — replace it
+with your own endpoint.
 
 ## Fresh machine
 
@@ -26,6 +28,9 @@ or, from a clone:
 ```sh
 chezmoi init --apply https://github.com/devopsfortunato/devpod-dotfiles-chezmoi
 ```
+
+For a disposable VM, use the slower path in [docs/TESTING.md](docs/TESTING.md):
+initialize without applying, inspect the diff, then apply with backups.
 
 Then, optionally:
 
@@ -75,7 +80,25 @@ dot_bashrc dot_zshrc dot_zprofile dot_gitconfig dot_wezterm.lua
 run_onchange_after_30-packages.sh.tmpl
 run_onchange_after_50-secrets.sh.tmpl
 run_onchange_after_60-omarchy-agent-links.sh.tmpl
+scripts/check.sh            repo checks (not applied to $HOME)
+docs/TESTING.md             fresh-VM test plan
 ```
+
+## Checks
+
+```sh
+scripts/check.sh
+git config core.hooksPath .githooks   # enable the pre-commit hook
+```
+
+The script renders every template for `omarchy`, `arch`, `ubuntu`, and `darwin`,
+validates JSON/TOML/YAML and shell syntax, and verifies the skill symlinks. CI
+runs the same script on every push and pull request.
+
+## Testing
+
+See [docs/TESTING.md](docs/TESTING.md) for a fresh Ubuntu/Omarchy VM checklist,
+including the Neovim `:Lazy install` / `:Lazy restore` / `:checkhealth` pass.
 
 ## The agent layer
 
@@ -84,7 +107,7 @@ One canonical file and one canonical skills directory, wired into every harness:
 | Harness | Instructions | Skills | Config |
 |---|---|---|---|
 | opencode | `~/.config/opencode/AGENTS.md` → `~/.agents/AGENTS.md` | reads `~/.claude/skills` (Claude compat) | `~/.config/opencode/opencode.json` |
-| Claude Code | `~/.claude/CLAUDE.md` → `~/.agents/AGENTS.md` | `~/.claude/skills` → `~/.agents/skills` | `~/.claude/settings.json` |
+| Claude Code | `~/.claude/CLAUDE.md` → `~/.agents/AGENTS.md` | `~/.claude/skills`: one symlink per skill | `~/.claude/settings.json` |
 | omp | reads `~/.config/opencode/AGENTS.md` and `~/.agents/` | reads `~/.agents/skills` directly | `~/.omp/agent/{config.yml,models.yml}` |
 | Hermes | `~/.hermes/SOUL.md` (not shared) | `~/.hermes/skills/shared` → `~/.agents/skills` | `~/.hermes/config.yaml` |
 
@@ -92,7 +115,9 @@ Edit `dot_agents/AGENTS.md` and `dot_agents/skills/` once. Edit model choices in
 `.chezmoidata/agents.yaml`, then `chezmoi apply`.
 
 **Why symlinks only for instructions and skills:** harnesses never rewrite those.
-The config files they *do* rewrite (`settings.json`, `opencode.json`, `config.yml`,
+Claude gets one symlink per skill rather than a symlink for the whole
+`~/.claude/skills` directory, so its own `synced/` skills survive. The config
+files they *do* rewrite (`settings.json`, `opencode.json`, `config.yml`,
 `config.yaml`) are applied as real files, because an atomic write replaces a
 symlink with a plain file and silently breaks sync.
 
@@ -146,6 +171,8 @@ Hermes is the exception: it installs and updates itself under
 
 ## Notes and gotchas
 
+- **Shell strategy:** bash is the daily shell on Omarchy; zsh is used on Ubuntu.
+  Both source the shared `dot_config/shell/` layer.
 - **Opencode exists twice on the reference machine** (mise 1.19.3 and
   `~/.opencode/bin` 2.1.0). `~/.opencode/bin` wins in `PATH`; this repo pins
   2.1.0 so the two agree. Pick one if you clean this up.

@@ -1,10 +1,26 @@
 README.md
 LICENSE
 .github/
+.gitattributes
+.githooks/
+docs/
+scripts/
 
+# Hyprland and the Omarchy shell only exist on Omarchy machines.
+# NOTE: patterns match the *target* path, so .config/... not dot_config/...
 # Hyprland and the Omarchy shell only exist on Omarchy machines.
 # NOTE: patterns match the *target* path, so .config/... not dot_config/...
 {{ if ne .profile "omarchy" -}}
 .config/hypr/
 .config/omarchy/
+.claude/skills/diagnose-crash
+.claude/skills/omarchy
+{{ end -}}
+
+# The workspace helpers below are zsh/WSL scripts (powershell.exe, GNU date,
+# a `timer` command). Only the Ubuntu box has the zsh and WSL plumbing they
+# assume; Omarchy uses bash and does not install zsh.
+{{ if ne .profile "ubuntu" -}}
+workspace/scripts/pomo
+workspace/scripts/todoist
 {{ end -}}
