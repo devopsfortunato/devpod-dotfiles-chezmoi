@@ -10,6 +10,11 @@ if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
     eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 fi
 
+# Omarchy environment (POSIX-safe), for login shells that skip /etc/profile.
+if [ -r /usr/share/omarchy/default/bash/env-bootstrap ]; then
+    . /usr/share/omarchy/default/bash/env-bootstrap
+fi
+
 # Shared environment
 if [ -r "$HOME/.config/shell/env.sh" ]; then
     . "$HOME/.config/shell/env.sh"

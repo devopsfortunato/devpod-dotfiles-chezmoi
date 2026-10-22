@@ -1,14 +1,30 @@
 # ~/.zshrc - managed by chezmoi (devpod-dotfiles-chezmoi)
-# Only loaded on machines where zsh is the interactive shell.
+#
+# Interactive zsh on every machine. Omarchy is bash-first, so we load the
+# POSIX-safe part of its environment here; its bash-only aliases and functions
+# (tdl, tds, tsl, ...) are intentionally not sourced.
 
-# Shared environment, aliases and functions.
-for _f in env aliases functions; do
-    [ -r "$HOME/.config/shell/$_f.sh" ] && source "$HOME/.config/shell/$_f.sh"
+# Omarchy environment: OMARCHY_PATH, mise shims, ~/.local/bin.
+if [ -r /usr/share/omarchy/default/bash/env-bootstrap ]; then
+    . /usr/share/omarchy/default/bash/env-bootstrap
+fi
+
+# Shared environment, also sourced by ~/.zprofile for login shells.
+if [ -r "$HOME/.config/shell/env.sh" ]; then
+    . "$HOME/.config/shell/env.sh"
+fi
+
+# Omarchy defaults for BROWSER, bat, man pages and locale. No bashisms, and
+# explicit values from env.sh (EDITOR) win because this file uses :- defaults.
+if [ -r /usr/share/omarchy/default/bash/envs ]; then
+    . /usr/share/omarchy/default/bash/envs
+fi
+
+# Shared aliases and functions.
+for _f in aliases functions; do
+    [ -r "$HOME/.config/shell/$_f.sh" ] && . "$HOME/.config/shell/$_f.sh"
 done
 unset _f
-
-typeset -U path fpath
-setopt prompt_subst auto_cd
 
 # History
 HISTFILE="$HOME/.zsh_history"
@@ -19,7 +35,12 @@ setopt EXTENDED_HISTORY HIST_VERIFY HIST_EXPIRE_DUPS_FIRST \
     HIST_IGNORE_SPACE HIST_SAVE_NO_DUPS SHARE_HISTORY \
     APPEND_HISTORY INC_APPEND_HISTORY
 
+# Behaviour
+typeset -U path fpath
+setopt prompt_subst auto_cd
+
 # Completion
+zmodload zsh/complist
 fpath=("$HOME/.zsh/completions" "$HOME/.zsh/zsh-completions/src" "$HOME/.zfunc" $fpath)
 autoload -Uz compinit
 if [[ -f "$HOME/.zcompdump" ]]; then
@@ -28,18 +49,41 @@ else
     compinit
 fi
 zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+[[ -n "${LS_COLORS:-}" ]] && zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
-# zsh plugins fetched by chezmoi externals
-source_if_exists() { [[ -r "$1" ]] && source "$1" }
+# Prefix history search on Up/Down.
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search
+bindkey '^[OA' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search
+bindkey '^[OB' down-line-or-beginning-search
+
+source_if_exists() {
+    [[ -r "$1" ]] && source "$1"
+}
+
+# Plugins. fzf comes first; syntax highlighting must be sourced last.
+if command -v fzf >/dev/null 2>&1; then
+    if fzf --zsh >/dev/null 2>&1; then
+        source <(fzf --zsh)
+    else
+        source_if_exists "$HOME/.fzf.zsh"
+    fi
+fi
 source_if_exists "$HOME/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh"
-source_if_exists "$HOME/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
-source_if_exists "$HOME/.fzf.zsh"
 
 # Prompt and shell integrations
 command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
 command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
 command -v direnv >/dev/null 2>&1 && eval "$(direnv hook zsh)"
 command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
+
+# Must stay last: syntax highlighting hooks into ZLE.
+source_if_exists "$HOME/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+unfunction source_if_exists 2>/dev/null
 
 # Per-machine overrides
 [[ -r "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
