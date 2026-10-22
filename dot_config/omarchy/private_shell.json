@@ -48,7 +48,7 @@
         },
         {
           "id": "akitaonrails.ai-usagebar",
-          "lastSelectedEntryId": "zai"
+          "lastSelectedEntryId": "anthropic"
         },
         {
           "id": "omarchy.tailscale"
@@ -69,7 +69,8 @@
           "id": "omarchy.monitor"
         },
         {
-          "id": "omarchy.power"
+          "id": "omarchy.power",
+          "showPercentage": true
         }
       ]
     },
