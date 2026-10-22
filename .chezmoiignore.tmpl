@@ -8,13 +8,19 @@ scripts/
 
 # Hyprland and the Omarchy shell only exist on Omarchy machines.
 # NOTE: patterns match the *target* path, so .config/... not dot_config/...
-# Hyprland and the Omarchy shell only exist on Omarchy machines.
-# NOTE: patterns match the *target* path, so .config/... not dot_config/...
 {{ if ne .profile "omarchy" -}}
 .config/hypr/
 .config/omarchy/
 .claude/skills/diagnose-crash
 .claude/skills/omarchy
+{{ end -}}
+
+# Omarchy's default Neovim config imports its theme plugins, so its generated
+# lazy-lock.json contains plugins that are not part of this shared config.
+# Keep that lock machine-local on Omarchy; the shared lock still applies on
+# Ubuntu.
+{{ if eq .profile "omarchy" -}}
+.config/nvim/lazy-lock.json
 {{ end -}}
 
 # The workspace helpers below are zsh/WSL scripts (powershell.exe, GNU date,

@@ -51,11 +51,21 @@ the site for a newer release before downloading).
 ## 1. Bootstrap without applying
 
 ```sh
-# Public repo: clone it, then initialize chezmoi without applying.
-git clone https://github.com/devopsfortunato/devpod-dotfiles-chezmoi.git
-cd devpod-dotfiles-chezmoi
-chezmoi init --source "$PWD"
+# Initialize chezmoi without applying. This clones the public repo into
+# chezmoi's normal source directory (~/.local/share/chezmoi), so later
+# commands need no extra flags.
+chezmoi init https://github.com/devopsfortunato/devpod-dotfiles-chezmoi.git
+
+# Optional: inspect the source before writing anything.
+chezmoi cd
+# exit the shell to return here
 ```
+
+To test an unpublished local checkout instead, initialize with
+`chezmoi init --source "$PWD"`. `chezmoi init` does not persist `--source`, so
+pass `--source "$PWD"` to every subsequent chezmoi command, or add
+`sourceDir = "/absolute/path/to/checkout"` at the top of
+`~/.config/chezmoi/chezmoi.toml`.
 
 Or use the public one-liner (it applies immediately; prefer the manual path for
 the first test):
@@ -81,11 +91,13 @@ Check specifically:
 - `~/.claude/skills/synced/` must survive (the repo uses one symlink per skill,
   not a symlink for the whole directory).
 
-## 3. Apply with backups
+## 3. Apply from a snapshot
 
 ```sh
-backup="$HOME/.local/state/chezmoi-backups/$(date +%Y%m%d-%H%M%S)"
-chezmoi apply --backup --backup-dir "$backup"
+# Current chezmoi (2.73+) has no --backup flag. The VM snapshot is the
+# rollback point; take it before this command. On older chezmoi versions,
+# `--backup --backup-dir` also works.
+chezmoi apply --force
 ```
 
 Then:
@@ -122,11 +134,17 @@ mise install
 nvim --version | head -1          # expect NVIM v0.12.6
 tree-sitter --version             # expect 0.26.9 or newer
 
+# On a fresh Omarchy guest, Omarchy's theme symlink can be dangling until a
+# theme is selected. If startup reports `plugins.theme` missing:
+OMARCHY_PATH=/usr/share/omarchy omarchy-theme-set tokyo-night
+
 # Capture startup errors.
 nvim --headless +qa 2>&1 | tee /tmp/nvim-startup.log
 
 # Install missing plugins, then pin them to lazy-lock.json.
 # Do not use `:Lazy sync` during this test: it can update plugins past the lock.
+# On Ubuntu this restores the shared lock. On Omarchy, lazy-lock.json is
+# machine-local: Omarchy's all-themes.lua adds its theme plugins to it.
 nvim --headless "+Lazy! install" +qa 2>&1 | tee /tmp/nvim-lazy-install.log
 nvim --headless "+Lazy! restore" +qa 2>&1 | tee /tmp/nvim-lazy-restore.log
 
@@ -135,6 +153,9 @@ nvim --headless "+Lazy! restore" +qa 2>&1 | tee /tmp/nvim-lazy-restore.log
 nvim --headless "+MasonUpdate" +qa 2>&1 | tee /tmp/nvim-mason-update.log
 
 # Health check. Headless checkhealth needs an explicit write to capture it.
+# Set TERM/LANG so non-interactive SSH does not produce false locale/terminal
+# errors.
+TERM=xterm-256color LANG=C.UTF-8 \
 nvim --headless "+checkhealth" "+silent w! /tmp/nvim-health.txt" +qa 2>&1 \
   | tee /tmp/nvim-health.log
 ```
@@ -152,10 +173,12 @@ Then interactively verify:
 - `:checkhealth` has no hard errors (warnings for optional providers are fine).
 
 The config now uses the `nvim-treesitter` main API and installs parsers with
-`require("nvim-treesitter").install(...)`. If you deliberately update plugins,
-run `:Lazy sync`, `:TSUpdate`, and commit the resulting
-`dot_config/nvim/lazy-lock.json`. Do not use `:Lazy sync` as part of this
-fresh-install test.
+`require("nvim-treesitter").install(...)`. If you deliberately update plugins
+on a machine that uses the shared lock (Ubuntu or an isolated test), run
+`:Lazy sync`, `:TSUpdate`, and commit the resulting
+`dot_config/nvim/lazy-lock.json`. On Omarchy the lock is machine-local, so do
+not copy its generated lock back into the repo. Do not use `:Lazy sync` as
+part of this fresh-install test.
 
 ## 6. Agents and skills
 
@@ -196,7 +219,7 @@ expected; unlock Bitwarden, re-apply, and retest before blaming the repo.
 ## 8. Rollback
 
 ```sh
-# Restore the backup made in step 3.
+# Restore the VM snapshot taken before step 3.
 # Chezmoi can also re-apply from source; in a disposable VM you can reset with:
 chezmoi purge
 ```
@@ -210,8 +233,11 @@ Do not run `chezmoi purge` on a real machine without reading its prompt.
 - [ ] Ubuntu has no Hyprland/Omarchy files; Omarchy has them.
 - [ ] `~/.claude/skills/synced` survived and canonical/Omarchy links work.
 - [ ] Neovim 0.12.6 opens Lua/Go/Python with treesitter highlighting and no
-      query errors; `:checkhealth` has no hard errors after `:MasonUpdate`.
+      query errors; `:checkhealth` has no hard errors after `:MasonUpdate`
+      (warnings for optional tools are fine).
 - [ ] Claude/opencode/omp/Hermes see the canonical instructions and skills.
 - [ ] Git signing works with the imported key.
 - [ ] `secrets.env` is mode 600 and not tracked.
-- [ ] No unexpected changes in `chezmoi diff` after a second apply.
+- [ ] No unexpected changes in `chezmoi diff` after a second apply. On Omarchy,
+      `~/.config/nvim/lazy-lock.json` is intentionally machine-local and is
+      ignored by chezmoi.

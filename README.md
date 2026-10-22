@@ -176,6 +176,9 @@ Hermes is the exception: it installs and updates itself under
 - **Neovim needs 0.12.6 and tree-sitter 0.26.9** from `mise`. Run
   `mise install` before the first launch, then use `:Lazy install` and
   `:Lazy restore`; `:Lazy sync` is only for deliberate plugin updates.
+- **Omarchy keeps its own Neovim lock.** Omarchy's default config imports its
+  theme plugins, so `~/.config/nvim/lazy-lock.json` is machine-local on
+  Omarchy and ignored by chezmoi. The shared lock applies on Ubuntu.
 - **GitHub URLs stay HTTPS.** `dot_gitconfig` no longer rewrites them to SSH,
   so plugin installs work on a fresh VM. Add the rewrite to
   `~/.gitconfig.local` if you prefer SSH for your own git operations.
