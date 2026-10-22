@@ -1,0 +1,43 @@
+# Canonical provider and model choices for every agent harness.
+#
+# This file is the only place to edit when you want the machines to use a
+# different provider or default model. The harness config templates read it.
+#
+# Harnesses are not equivalent:
+#   - Claude Code only accepts Anthropic models (leave empty = account default)
+#   - omp encodes reasoning effort in the selector, e.g. ":max"
+#   - Hermes talks to OpenRouter/Nous and uses provider/model ids
+# A blank value means "do not set it", so that harness keeps its own default.
+agents:
+  # Bitwarden items used at apply time by run_onchange_after_50-secrets.sh.
+  bitwarden:
+    spark_item: spark-litellm
+    gpg_item: GPG Private Key
+
+  providers:
+    spark:
+      # DGX Spark LiteLLM gateway.
+      base_url: http://gx10-4246.tail13282b.ts.net:4000/v1
+      api: openai-completions
+      # Name of the environment variable holding the key. The key itself
+      # lives in ~/.config/agents/secrets.env (0600), never in this repo.
+      key_env: SPARK_API_KEY
+      model: qwen3.8-flash-next
+      context_window: 262144
+      max_tokens: 32768
+      tokenizer: qwen3
+
+  models:
+    omp:
+      default: zai/glm-5.3-flash:max
+      smol: zai/glm-5.3-flash
+      plan: anthropic/claude-opus-5-5:high
+      vision: anthropic/claude-haiku-5-5
+      judge: zai/glm-5.3:max
+    opencode:
+      model: ""          # empty = keep opencode's own default
+      small_model: ""
+    hermes:
+      default: anthropic/claude-opus-4.6
+    claude:
+      model: ""          # empty = follow the Claude account default

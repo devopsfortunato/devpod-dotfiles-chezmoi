@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "theme": "dark",
+  "syncClaudeAiSkills": false,
+{{ if .agents.models.claude.model -}}
+  "model": "{{ .agents.models.claude.model }}",
+{{ end -}}
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c '[ -x \"$HOME/.claude/hooks/herdr-agent-state.sh\" ] && exec bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session || true'",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

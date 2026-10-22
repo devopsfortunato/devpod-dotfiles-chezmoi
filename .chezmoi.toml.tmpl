@@ -1,3 +1,21 @@
+# Chezmoi configuration, rendered once per machine.
+#
+# The profile decides which trees are applied:
+#   darwin   - macOS
+#   omarchy  - Arch + Hyprland via Omarchy
+#   arch     - plain Arch
+#   ubuntu   - Debian/Ubuntu (also used inside DevPods/containers)
+#
+# Re-detect with: chezmoi init --force  (keeps the rest of the config)
+[data]
+    profile = {{ if eq .chezmoi.os "darwin" }}"darwin"{{ else if lookPath "omarchy" }}"omarchy"{{ else if lookPath "pacman" }}"arch"{{ else }}"ubuntu"{{ end }}
+    host = {{ .chezmoi.hostname | quote }}
+
 [git]
-    autoCommit = true
-    autoPush = true
+    # Never auto-push: this repo drives agent configs that can contain
+    # machine-specific state. Commit and push deliberately.
+    autoCommit = false
+    autoPush = false
+
+[edit]
+    command = "nvim"

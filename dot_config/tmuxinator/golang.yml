@@ -1,6 +1,6 @@
 name: golang
-root: /home/moviemaker/Repos/github.com/MovieMaker93/note-cli
-tmux_command: /home/moviemaker/bin/tmux-startup-safe
+root: ~/Repos/github.com/devopsfortunato/note-cli
+tmux_command: tmux-startup-safe
 startup_window: go
 startup_pane: 1
 windows:

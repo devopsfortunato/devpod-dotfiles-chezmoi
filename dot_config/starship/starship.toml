@@ -8,7 +8,6 @@ command_timeout = 1000
 
 [directory.substitutions]
 '~/tests/starship-custom' = 'work-project'
-'/home/moviemaker/workspace/note-taking/zettelkasten-vault/PKM system' = 'Alfonso-Zettelkasten' 
 
 [username]
 style_user = "bg:color_orange fg:color_fg0"
@@ -16,7 +15,7 @@ style_root = "bg:color_orange fg:color_fg0"
 format = '[](color_orange)$user ($style) ]'
 disabled = true
 show_always = true
-aliases = { "moviemaker" = "alfonsofortunato" }
+aliases = { "devopsfortunato" = "alfonsofortunato" }
 
 [time]
 disabled = false

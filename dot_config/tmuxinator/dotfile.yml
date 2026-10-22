@@ -1,6 +1,6 @@
 name: dotfile
-root: /home/moviemaker/.local/share/chezmoi
-tmux_command: /home/moviemaker/bin/tmux-startup-safe
+root: ~/.local/share/chezmoi
+tmux_command: tmux-startup-safe
 startup_window: editor
 startup_pane: 1
 windows:

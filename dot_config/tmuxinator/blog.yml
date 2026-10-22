@@ -1,6 +1,6 @@
 name: blog
-root: /home/moviemaker/personal-blog
-tmux_command: /home/moviemaker/bin/tmux-startup-safe
+root: ~/personal-blog
+tmux_command: tmux-startup-safe
 startup_window: editor
 startup_pane: 1
 windows:

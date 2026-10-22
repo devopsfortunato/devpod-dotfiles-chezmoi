@@ -1,74 +1,173 @@
- <p align="center">
-  <a href="https://alfonsofortunato.com">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://alfonsofortunato.com/img/logo.png">
-      <img src="https://alfonsofortunato.com/img/logo.png" height="90">
-    </picture>
-    <h1 align="center">Dotfiles MacOS and Linux</h1>
-  </a>
-</p>
+# devpod-dotfiles-chezmoi
 
-<p align="center">
-  <a href="https://github.com/MovieMaker93/devpod-dotfiles-chezmoi/commit">
-    <img alt="LastCommit" src="https://img.shields.io/github/last-commit/MovieMaker93/devpod-dotfiles-chezmoi/main?style=for-the-badge&logo=github&color=%237dcfff">
-  </a>
-  <!-- <a href="https://github.com/MovieMaker93/devpod-dotfiles-chezmoi/actions/workflows/"> -->
-  <!-- </a> -->
-  <a href="https://github.com/MovieMaker93/devpod-dotfiles-chezmoi/blob/main/LICENSE">
-    <img alt="License" src="https://img.shields.io/github/license/MovieMaker93/devpod-dotfiles-chezmoi?style=for-the-badge&logo=github">
-  </a>
-  <a href="https://github.com/MovieMaker93/devpod-dotfiles-chezmoi/stars">
-    <img alt="stars" src="https://img.shields.io/github/stars/MovieMaker93/devpod-dotfiles-chezmoi?style=for-the-badge&logo=github&color=%23f7768e">
-  </a>
-</p>
+One private repo for shell, terminal, editor, and **agent harness** config across
+three machines:
 
-# Dotfiles
+| Machine | Profile | Notes |
+|---|---|---|
+| Omarchy box 1 | `omarchy` | Arch + Hyprland, Omarchy shell |
+| Omarchy box 2 | `omarchy` | same, different monitor layout |
+| Ubuntu desktop | `ubuntu` | no Hyprland/Omarchy trees applied |
 
-This repository contains my dotfiles for configuring new machines or initializing development containers using the Chezmoi tool.
-It provides cross-platform dotfiles compatible with macOS and various Linux distributions.
+Profiles are auto-detected in `.chezmoi.toml.tmpl` and drive
+`.chezmoiignore.tmpl` and the package installer.
 
-## Requirements
+**Keep this repo private.** It contains your name, email, signing key id, and
+provider URLs. Never commit API keys.
 
-- Chezmoi (must be installed)
+## Fresh machine
 
-## Installation
-
-The `startup.sh` script will install the appropriate package manager (Homebrew for macOS, Nix for Linux) and set up the dotfiles:
-
-```bash
-curl -sfL https://raw.githubusercontent.com/MovieMaker93/devpod-dotfiles-chezmoi/main/.startup.sh | bash
+```sh
+curl -fsLS https://raw.githubusercontent.com/devopsfortunato/devpod-dotfiles-chezmoi/main/.startup.sh | sh
 ```
 
-This script initializes and applies Chezmoi with this GitHub repository.
+or, from a clone:
 
-## Adding New Dotfiles
-
-If you want to add new dotfiles or modify the existing ones:
-
-```bash
-chezmoi add <name_of_the_file>
+```sh
+chezmoi init --apply https://github.com/devopsfortunato/devpod-dotfiles-chezmoi
 ```
 
-Then navigate to .local/share/chezmoi to push changes to git.
+Then, optionally:
 
-## Updating Dotfiles
+```sh
+# install the package list for this profile
+DOTFILES_INSTALL_PACKAGES=1 chezmoi apply
 
-To pull latest changes:
-
-```bash
-chezmoi git pull -- --autostash --rebase && chezmoi diff
-```
-
-If you're satisfied with the changes, apply them:
-
-```bash
+# fetch API keys from Bitwarden into ~/.config/agents/secrets.env (0600)
+export BW_SESSION="$(bw unlock --raw)"
 chezmoi apply
 ```
 
----
+## Daily workflow
 
-<p align="center">
-  <a href="https://alfonsofortunato.com/posts/dotfile/">
-    <img alt="Static Badge" src="https://img.shields.io/badge/Blog_Posts-Go?style=for-the-badge&label=%F0%9F%92%ADRead&color=%237aa2f7">
-  </a>
-</p>
+```sh
+chezmoi diff          # what would change
+chezmoi apply         # apply the repo to $HOME
+chezmoi add ~/.config/foo   # start tracking a file
+chezmoi cd            # shell in the source repo
+git commit -am '...' && git push
+```
+
+Pull on the other machines:
+
+```sh
+chezmoi update        # git pull + apply
+```
+
+`autoCommit` and `autoPush` are deliberately off.
+
+## Layout
+
+```
+.chezmoidata/agents.yaml     providers + model choices for every harness
+.chezmoidata/packages.yaml   pacman / aur / apt / brew lists
+.chezmoi.toml.tmpl           profile detection
+.chezmoiignore.tmpl          Omarchy trees skipped off Omarchy
+dot_agents/                  canonical instructions + skills
+dot_claude/                  Claude Code settings, CLAUDE.md and skills symlinks
+dot_omp/agent/               omp config + providers
+dot_hermes/                  Hermes config + shared skills link
+dot_config/shell/            env/aliases/functions shared by bash and zsh
+dot_config/opencode/         opencode config + AGENTS.md symlink
+dot_config/{hypr,omarchy}/   Omarchy only
+dot_config/{nvim,tmuxinator,starship,ghostty,herdr}/
+dot_bashrc dot_zshrc .zprofile dot_gitconfig dot_tmux.conf dot_wezterm.lua
+run_onchange_after_30-packages.sh.tmpl
+run_onchange_after_50-secrets.sh.tmpl
+run_onchange_after_60-omarchy-agent-links.sh.tmpl
+```
+
+## The agent layer
+
+One canonical file and one canonical skills directory, wired into every harness:
+
+| Harness | Instructions | Skills | Config |
+|---|---|---|---|
+| opencode | `~/.config/opencode/AGENTS.md` → `~/.agents/AGENTS.md` | reads `~/.claude/skills` (Claude compat) | `~/.config/opencode/opencode.json` |
+| Claude Code | `~/.claude/CLAUDE.md` → `~/.agents/AGENTS.md` | `~/.claude/skills` → `~/.agents/skills` | `~/.claude/settings.json` |
+| omp | reads `~/.config/opencode/AGENTS.md` and `~/.agents/` | reads `~/.agents/skills` directly | `~/.omp/agent/{config.yml,models.yml}` |
+| Hermes | `~/.hermes/SOUL.md` (not shared) | `~/.hermes/skills/shared` → `~/.agents/skills` | `~/.hermes/config.yaml` |
+
+Edit `dot_agents/AGENTS.md` and `dot_agents/skills/` once. Edit model choices in
+`.chezmoidata/agents.yaml`, then `chezmoi apply`.
+
+**Why symlinks only for instructions and skills:** harnesses never rewrite those.
+The config files they *do* rewrite (`settings.json`, `opencode.json`, `config.yml`,
+`config.yaml`) are applied as real files, because an atomic write replaces a
+symlink with a plain file and silently breaks sync.
+
+### Not tracked
+
+Machine state and credentials: `~/.claude.json`, `~/.claude/.credentials.json`,
+`~/.codex/auth.json`, `~/.hermes/auth.json`, `~/.hermes/state.db*`,
+`~/.omp/agent/*.db`, sessions, logs, `node_modules`, `~/.local/share/chezmoi`,
+and `~/.config/hypr/monitors.lua` (per machine).
+
+## Secrets
+
+Nothing secret is committed.
+
+- `SPARK_API_KEY` is written to `~/.config/agents/secrets.env` (mode 0600) from
+  Bitwarden by `run_onchange_after_50-secrets.sh.tmpl`, and sourced by
+  `~/.config/shell/env.sh`.
+- omp reads it via the env var **name** in `models.yml` (`apiKey: SPARK_API_KEY`),
+  so the key never appears in a managed file.
+- opencode reads it as `{env:SPARK_API_KEY}`.
+- OAuth tokens are per-machine. Never sync them.
+
+If Bitwarden is locked the script prints instructions and leaves the existing
+file untouched; `chezmoi apply` still succeeds.
+
+## Packages
+
+`.chezmoidata/packages.yaml` holds the reference lists. Installation is opt-in:
+
+```sh
+DOTFILES_INSTALL_PACKAGES=1 chezmoi apply
+```
+
+- Omarchy: `omarchy pkg add` + `omarchy pkg aur add` (idempotent).
+- Arch: `pacman -S --needed`.
+- Ubuntu: `apt-get install -y`. This is intentionally a small CLI-only list;
+  GUI apps are per machine.
+- macOS: `brew bundle` from the same file.
+
+The pacman list is a snapshot of the reference Omarchy machine and includes a
+few hardware-specific entries. They are harmless where the hardware is absent,
+but a first install may print warnings.
+
+## Tools
+
+Versions are pinned in `dot_config/mise/config.toml`. `mise install` on each
+machine produces the same versions.
+
+Hermes is the exception: it installs and updates itself under
+`~/.hermes/hermes-agent`, so it is not managed by mise.
+
+## Notes and gotchas
+
+- **Opencode exists twice on the reference machine** (mise 1.19.3 and
+  `~/.opencode/bin` 2.1.0). `~/.opencode/bin` wins in `PATH`; this repo pins
+  2.1.0 so the two agree. Pick one if you clean this up.
+- `syncClaudeAiSkills` is off; otherwise Claude writes a `synced/` directory
+  into the symlinked skills tree.
+- Omarchy can regenerate `~/.config/omarchy/*` during updates. Re-run
+  `chezmoi apply` afterwards.
+- Omarchy's `~/.bashrc` layer is imported before our exports, so Omarchy
+  aliases keep working. Override, don't replace.
+- Hermes rewrites `~/.hermes/config.yaml` on some operations. Run
+  `chezmoi add ~/.hermes/config.yaml` if you keep the change, or
+  `chezmoi apply` to revert to the repo version.
+- `~/.config/git/config` from the old `dotfile-omarchy` repo is redundant with
+  `~/.gitconfig`; delete it after switching.
+
+## Migration from dotfile-omarchy
+
+The Hyprland/Omarchy/herdr files were imported here, minus `hypr/monitors.lua`
+(per machine) and `btop/themes/current.theme` (an absolute symlink into
+Omarchy's per-machine state). The old repo also tracked `config/ghostty/config`
+and `config/git/config`, which were byte-identical to the files here; they were
+not duplicated.
+
+After the first successful apply on each Omarchy machine, archive
+`~/dotfile-omarchy` so there is one source of truth.

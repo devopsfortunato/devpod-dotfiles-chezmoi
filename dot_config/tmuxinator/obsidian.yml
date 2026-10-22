@@ -1,6 +1,6 @@
 name: obsidian
-root: /home/moviemaker/workspace/note-taking/zettelkasten-vault/PKM system
-tmux_command: /home/moviemaker/bin/tmux-startup-safe
+root: ~/workspace/note-taking/zettelkasten-vault/PKM system
+tmux_command: tmux-startup-safe
 startup_window: editor
 startup_pane: 1
 windows:

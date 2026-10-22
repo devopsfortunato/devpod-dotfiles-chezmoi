@@ -1,0 +1,51 @@
+#!/bin/bash
+# Install the packages listed in .chezmoidata/packages.yaml.
+#
+# Opt-in: a plain `chezmoi apply` never touches the system.
+#   DOTFILES_INSTALL_PACKAGES=1 chezmoi apply
+set -euo pipefail
+
+if [ "${DOTFILES_INSTALL_PACKAGES:-0}" != "1" ]; then
+    echo "packages: skipped (set DOTFILES_INSTALL_PACKAGES=1 to install)"
+    exit 0
+fi
+
+{{ if eq .profile "omarchy" -}}
+if ! command -v omarchy >/dev/null 2>&1; then
+    echo "packages: omarchy not found, skipping"
+    exit 0
+fi
+echo "packages: installing pacman list"
+# shellcheck disable=SC2086
+omarchy pkg add {{ .packages.pacman | join " " }}
+{{ if .packages.aur -}}
+echo "packages: installing AUR list"
+# shellcheck disable=SC2086
+omarchy pkg aur add {{ .packages.aur | join " " }}
+{{ end -}}
+
+{{ else if eq .profile "arch" -}}
+sudo pacman -S --needed --noconfirm {{ .packages.pacman | join " " }}
+{{ if .packages.aur -}}
+if command -v yay >/dev/null 2>&1; then
+    yay -S --needed --noconfirm {{ .packages.aur | join " " }}
+fi
+{{ end -}}
+
+{{ else if eq .profile "ubuntu" -}}
+sudo apt-get update
+sudo apt-get install -y {{ .packages.apt | join " " }}
+
+{{ else if eq .profile "darwin" -}}
+brew bundle --no-lock --file=/dev/stdin <<'BREW'
+{{ range .packages.brew.tap -}}
+tap "{{ . }}"
+{{ end -}}
+{{ range .packages.brew.formulae -}}
+brew "{{ . }}"
+{{ end -}}
+{{ range .packages.brew.casks -}}
+cask "{{ . }}"
+{{ end -}}
+BREW
+{{ end -}}

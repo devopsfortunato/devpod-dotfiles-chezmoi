@@ -1,16 +1,19 @@
-# Only run on macOS
+# ~/.zprofile - login shells only, managed by chezmoi.
 
-if [[ "$OSTYPE" == "darwin"* ]]; then
-	# needed for brew
-	eval "$(/opt/homebrew/bin/brew shellenv)"
-  export XDG_RUNTIME_DIR="$HOME"/Library/Caches/TemporaryItems
+# Homebrew (macOS)
+if [ "$(uname -s)" = "Darwin" ] && [ -x /opt/homebrew/bin/brew ]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 
-# Only run these on Ubuntu and Fedora
-
-if [[ $(grep -E "^(ID|NAME)=" /etc/os-release | grep -Eq "ubuntu|fedora")$? == 0 ]]; then
-	# needed for brew to work
-	eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+# Homebrew (Linux)
+if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 fi
 
-export XDG_CONFIG_HOME="$HOME"/.config
+# Shared environment
+if [ -r "$HOME/.config/shell/env.sh" ]; then
+    . "$HOME/.config/shell/env.sh"
+fi
+
+# Per-machine overrides
+[ -r "$HOME/.zprofile.local" ] && . "$HOME/.zprofile.local"

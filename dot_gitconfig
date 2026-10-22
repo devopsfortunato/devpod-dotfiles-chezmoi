@@ -2,15 +2,35 @@
 	name = Alfonso Fortunato
 	email = alfofed@gmail.com
 	signingkey = FD95CBFD07806A28
-[credential]
-	helper = store
+
 [commit]
-    gpgsign = true
+	gpgsign = true
+
 [core]
-    editor = nvim
+	editor = nvim
+
 [init]
-    defaultBranch = main
-[url "git@github.com:"]
-    insteadOf = https://github.com/
+	defaultBranch = main
+
 [gpg]
-    program = gpg
+	program = gpg
+
+[url "git@github.com:"]
+	insteadOf = https://github.com/
+
+[alias]
+	st = status --short
+	co = checkout
+	br = branch
+	lg = log --oneline --graph --decorate -20
+	unstage = reset HEAD --
+	amend = commit --amend --no-edit
+
+# Credential helpers differ per machine (libsecret, osxkeychain, ...).
+# Keep them in ~/.gitconfig.local, which is never committed:
+#
+#   [credential]
+#       helper = /usr/lib/git-core/git-credential-libsecret
+#
+[include]
+	path = ~/.gitconfig.local

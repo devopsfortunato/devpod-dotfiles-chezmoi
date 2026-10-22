@@ -1,0 +1,21 @@
+# omp configuration - managed by chezmoi.
+# Model choices come from .chezmoidata/agents.yaml.
+modelRoles:
+  smol: "{{ .agents.models.omp.smol }}"
+  vision: "{{ .agents.models.omp.vision }}"
+  plan: "{{ .agents.models.omp.plan }}"
+  judge: "{{ .agents.models.omp.judge }}"
+  default: "{{ .agents.models.omp.default }}"
+symbolPreset: unicode
+composer:
+  shape: band
+theme:
+  dark: titanium
+setupVersion: 2
+marketplace:
+  autoUpdate: auto
+task:
+  agentModelOverrides:
+    task: "{{ .agents.models.omp.smol }}"
+    scout: "{{ .agents.models.omp.smol }}"
+    sonic: "{{ .agents.models.omp.smol }}"

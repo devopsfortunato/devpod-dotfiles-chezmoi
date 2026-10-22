@@ -1,0 +1,19 @@
+#!/bin/bash
+# Omarchy ships a few agent skills under /usr/share. Link the ones that exist
+# into the canonical skills directory so every harness sees them.
+{{ if eq .profile "omarchy" -}}
+set -eu
+
+skills="$HOME/.agents/skills"
+mkdir -p -- "$skills"
+
+for name in diagnose-crash omarchy; do
+    src="/usr/share/omarchy/default/agents/skills/$name"
+    if [ -d "$src" ] && [ ! -e "$skills/$name" ]; then
+        ln -s -- "$src" "$skills/$name"
+        echo "skills: linked $name"
+    fi
+done
+{{ else -}}
+echo "skills: not an Omarchy machine, nothing to link"
+{{ end -}}

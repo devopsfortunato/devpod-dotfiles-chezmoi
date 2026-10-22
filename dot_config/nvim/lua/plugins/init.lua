@@ -1,3 +1,8 @@
+-- Use a local telescope checkout when one exists on this machine; otherwise
+-- fall back to the normal plugin install.
+local telescope_dev = vim.fn.expand("~/workspace/opensources/telescope/telescope.nvim")
+local telescope_dir = vim.fn.isdirectory(telescope_dev) == 1 and telescope_dev or nil
+
 return {
 	{
 		"nvim-telescope/telescope.nvim",
@@ -6,7 +11,7 @@ return {
 			{ "jonarrien/telescope-cmdline.nvim" },
 			{ "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
 		},
-		dir = "/home/moviemaker/workspace/opensources/telescope/telescope.nvim",
+		dir = telescope_dir,
 		keys = {
 			{ "<leader>pf", "<cmd>Telescope find_files<cr>", desc = "Find file" },
 			{ "<leader>cmd", "<cmd>Telescope cmdline<cr>", desc = "Cmdline" },
@@ -18,7 +23,7 @@ return {
 		end,
 	},
 	{
-		"MovieMaker93/telescope-ghissue.nvim",
+		"devopsfortunato/telescope-ghissue.nvim",
 		event = "VeryLazy",
 		dependencies = {
 			"nvim-telescope/telescope.nvim",

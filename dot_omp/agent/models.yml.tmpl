@@ -1,0 +1,23 @@
+# omp providers - managed by chezmoi.
+#
+# The apiKey value is an environment variable NAME: omp resolves it at request
+# time. The key is written to ~/.config/agents/secrets.env by
+# run_onchange_after_50-secrets.sh, never stored in this repo.
+providers:
+  spark:
+    baseUrl: {{ .agents.providers.spark.base_url }}
+    apiKey: {{ .agents.providers.spark.key_env }}
+    api: {{ .agents.providers.spark.api }}
+    discovery:
+      type: litellm
+    models:
+      - id: {{ .agents.providers.spark.model }}
+        name: Qwen3.8 Flash Next (Spark)
+        reasoning: true
+        input: [text, image]
+        contextWindow: {{ .agents.providers.spark.context_window }}
+        maxTokens: {{ .agents.providers.spark.max_tokens }}
+        tokenizer: {{ .agents.providers.spark.tokenizer }}
+        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
+        compat:
+          thinkingFormat: qwen-chat-template

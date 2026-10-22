@@ -1,0 +1,30 @@
+{
+ "title": "Qwen3.8-Flash-Next-FP4-Local on one DGX Spark: vLLM vs NVIDIA Flare",
+ "subtitle": "thinking off · temperature 0 · best per row in green",
+ "footer": "github.com/devopsfortunato/Qwen3.8-Flash-Next-FP4-Local-DGX-Spark",
+ "columns": [
+  {
+   "title": "Default", "article_title": "Default (vLLM)", "base": "pin",
+   "head": "MXFP8",
+   "tool": ["pin-recipe-tool1", "pin-recipe-tool2"], "sixcat": ["pin-recipe"], "ppl": "new-default",
+   "serve": "new-default", "start": "233-245 s", "maintenance": "pinned eugr nightly",
+   "use": "**the default**"
+  },
+  {
+   "title": "vllm-0.32 (opt-in)", "article_title": "vLLM 0.32\n(opt-in)", "base": "v032", "ctx": "v032-final-ctx",
+   "head": "MXFP8",
+   "tool": ["v032-final-tool1", "v032-final-tool2"], "sixcat": ["v032-final", "v032-final-six2"],
+   "ppl": "v032-final", "serve": "v032-final", "start": "498 s", "maintenance": "21 patches over v0.32.0",
+   "use": "prefill, many users, documents re-sent with each question",
+   "article_use": "prefill, many users,\nre-sent documents"
+  },
+  {
+   "title": "Flare + MXFP8 head", "article_title": "Flare + MXFP8 head\n(opt-in)", "base": "fl9-mx8target",
+   "head": "MXFP8 (draft head NVFP4)",
+   "ppl_text": "no prompt logprobs", "start": "21-24 s",
+   "maintenance": "29-line patch, 17-24 min re-export per update",
+   "use": "fast restarts, one user, long-context decode, most KV",
+   "article_use": "fast restarts, one user,\nlong context, most KV"
+  }
+ ]
+}

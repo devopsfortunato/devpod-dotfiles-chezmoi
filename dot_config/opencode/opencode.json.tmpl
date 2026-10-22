@@ -1,0 +1,27 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "autoupdate": false,
+  "instructions": ["{{ .chezmoi.homeDir }}/.agents/AGENTS.md"],
+  "provider": {
+    "spark": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Spark (LiteLLM)",
+      "options": {
+        "baseURL": "{{ .agents.providers.spark.base_url }}",
+        "apiKey": "{env:{{ .agents.providers.spark.key_env }}}"
+      },
+      "models": {
+        "{{ .agents.providers.spark.model }}": {
+          "name": "Qwen3.8 Flash Next (Spark)",
+          "tool_call": true,
+          "reasoning": true,
+          "attachment": true,
+          "limit": {
+            "context": {{ .agents.providers.spark.context_window }},
+            "output": {{ .agents.providers.spark.max_tokens }}
+          }
+        }
+      }
+    }
+  }
+}
