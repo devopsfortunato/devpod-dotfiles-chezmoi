@@ -69,6 +69,14 @@ chezmoi init --apply --branch <branch> \
   https://github.com/devopsfortunato/devpod-dotfiles-chezmoi.git
 ```
 
+Or use the branch's bootstrap script and pass the same branch name:
+
+```sh
+branch=readme-fresh-omarchy
+curl -fsLS "https://raw.githubusercontent.com/devopsfortunato/devpod-dotfiles-chezmoi/$branch/.startup.sh" \
+  | DOTFILES_BRANCH="$branch" sh
+```
+
 If you test an unpublished local checkout, `chezmoi init --source "$PWD"` does
 not persist the source directory. Pass `--source "$PWD"` to every command, or
 add `sourceDir = "/absolute/path"` at the top of
