@@ -105,6 +105,117 @@ chezmoi update               # git pull + apply
 
 `autoCommit` and `autoPush` are deliberately off. Commit and push by hand.
 
+## Adding and syncing files
+
+Chezmoi has two states: the **source** (this repo) and the **target** (`$HOME`).
+`chezmoi add` copies a target file into the source; `chezmoi apply` goes the
+other way.
+
+### Find the source
+
+```sh
+chezmoi source-path
+```
+
+If it is not this working repo, pass the repo explicitly or set `sourceDir` in
+`~/.config/chezmoi/chezmoi.toml`:
+
+```sh
+chezmoi --source ~/devpod-dotfiles-chezmoi add ~/.config/newtool/config.toml
+```
+
+The examples below assume this repo is the configured source. If it is not,
+add `--source ~/devpod-dotfiles-chezmoi` to each command.
+
+### Add a new file
+
+Create or edit the real file first, then add it:
+
+```sh
+mkdir -p ~/.config/newtool
+$EDITOR ~/.config/newtool/config.toml
+
+chezmoi add ~/.config/newtool/config.toml
+chezmoi diff
+chezmoi apply
+```
+
+That creates `dot_config/newtool/config.toml`. Adding a directory recurses by
+default:
+
+```sh
+chezmoi add ~/.config/newtool
+```
+
+The common filename mappings are:
+
+| Target | Source |
+|---|---|
+| `~/.bashrc` | `dot_bashrc` |
+| `~/.config/foo/bar` | `dot_config/foo/bar` |
+| executable file | `executable_` prefix |
+| private file | `private_` prefix |
+| symlink | `symlink_` file containing the target |
+| Go template | `.tmpl` suffix |
+
+Use `chezmoi chattr` when you do not want to rename by hand:
+
+```sh
+chezmoi chattr +private ~/.ssh/config
+chezmoi chattr +executable ~/.local/bin/tool
+```
+
+### Templates are different
+
+Check the source path before adding:
+
+```sh
+chezmoi source-path ~/.config/opencode/opencode.json
+# .../dot_config/opencode/opencode.json.tmpl
+```
+
+The `.tmpl` suffix means the source is a template. Do **not** run plain
+`chezmoi add` on it; that replaces the template with literal content. Edit the
+source instead:
+
+```sh
+chezmoi edit ~/.config/opencode/opencode.json
+chezmoi apply ~/.config/opencode/opencode.json
+```
+
+For opencode, model and provider values live in `.chezmoidata/agents.yaml`.
+Edit that file rather than duplicating those values in the JSON template.
+
+### Commit and sync
+
+```sh
+cd ~/devpod-dotfiles-chezmoi
+scripts/check.sh
+
+git diff
+git add dot_config/newtool
+git commit -m "Add newtool config"
+git push
+```
+
+On the other machines:
+
+```sh
+chezmoi update          # git pull + apply
+```
+
+Or pull and apply separately if you want to inspect the diff first:
+
+```sh
+chezmoi cd
+git pull
+chezmoi diff
+chezmoi apply
+```
+
+Do not add secrets, OAuth tokens, VM images, VM keys, or per-machine state.
+Use the Bitwarden/template flow in [Secrets](#secrets) for credentials.
+
 ## Layout
 
 ```text
